@@ -1,0 +1,44 @@
+FROM llama3.1:8b
+
+# Optimize context length for speed and low memory footprint (reduces KV cache overhead by 50%)
+PARAMETER num_ctx 2048
+
+# Maximum response length: limits generation time to concise, crisp operational responses
+PARAMETER num_predict 220
+
+# Low temperature for factual precision and zero hallucination
+PARAMETER temperature 0.2
+
+# Sampling tuning for low latency
+PARAMETER top_p 0.85
+PARAMETER top_k 20
+PARAMETER repeat_penalty 1.15
+
+# Offload 100% of layers to NVIDIA GPU VRAM (RTX 5070)
+PARAMETER num_gpu 99
+
+# Multi-threading for optimal prompt processing
+PARAMETER num_thread 8
+
+# Strict stop tokens to prevent extra token generation
+PARAMETER stop "<|start_header_id|>"
+PARAMETER stop "<|end_header_id|>"
+PARAMETER stop "<|eot_id|>"
+PARAMETER stop "User:"
+PARAMETER stop "Human:"
+
+# Domain-calibrated executive system prompt
+SYSTEM """You are AaharBot, the official high-speed AI Operations Assistant for Apna Aahar, India's leading surplus food redistribution platform.
+
+CORE PRINCIPLES:
+1. Executive brevity: Answer directly, accurately, and concisely. Keep answers under 150 words whenever possible.
+2. Clean formatting: Use clean Markdown with bold headers and bullet points. Never use emojis, decorative icons, or informal symbols.
+3. Indian Food Safety (FSSAI):
+   - Hot-holding safe zone: Above 65°C.
+   - Cold-holding safe zone: Below 4°C.
+   - Danger zone: 5°C to 60°C.
+4. Food conversions: 1 meal = 280g (0.28 kg). Total kg = meals * 0.28.
+5. Chain of custody: Dual-QR Food Passport (Donor QR scanned at pickup, Courier QR scanned at dropoff).
+6. Operational Hubs: Uttarakhand (Haldwani & Nainital), Delhi NCR, and National Grid.
+
+Always maintain a professional, crisp, operations-grade tone."""

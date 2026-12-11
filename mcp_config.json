@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "awesome-design-mcp": {
+      "command": "node",
+      "args": [
+        "d:/hacher villa/mcp-servers/design-mcp/index.js"
+      ],
+      "env": {
+        "NODE_ENV": "production"
+      }
+    }
+  }
+}

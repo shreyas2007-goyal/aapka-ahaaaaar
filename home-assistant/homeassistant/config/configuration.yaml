@@ -1,0 +1,127 @@
+# ==============================================================================
+# AAPKA AAHAR — LOCAL HOME ASSISTANT CONFIGURATION
+# Completely local, open-source, zero-cloud
+# ==============================================================================
+
+default_config:
+
+# HTTP settings for local access
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+
+# Lovelace Dashboard in YAML mode
+lovelace:
+  mode: yaml
+
+# Local MQTT Integration (Mosquitto container)
+mqtt:
+  broker: mosquitto
+  port: 1883
+  discovery: true
+  discovery_prefix: homeassistant
+
+  # Static sensor declarations as backup to MQTT Auto-Discovery
+  sensor:
+    - name: "Aapka Aahar Temperature"
+      unique_id: "IOT-DL-001_temperature"
+      state_topic: "aapka_aahar/IOT-DL-001/temperature"
+      unit_of_measurement: "°C"
+      device_class: "temperature"
+      availability_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_available: "online"
+      payload_not_available: "offline"
+      icon: "mdi:thermometer"
+
+    - name: "Aapka Aahar Gas"
+      unique_id: "IOT-DL-001_gas"
+      state_topic: "aapka_aahar/IOT-DL-001/gas"
+      unit_of_measurement: "ADC"
+      availability_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_available: "online"
+      payload_not_available: "offline"
+      icon: "mdi:molecule"
+
+    - name: "Aapka Aahar Food Weight"
+      unique_id: "IOT-DL-001_weight"
+      state_topic: "aapka_aahar/IOT-DL-001/weight"
+      unit_of_measurement: "kg"
+      device_class: "weight"
+      availability_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_available: "online"
+      payload_not_available: "offline"
+      icon: "mdi:scale"
+
+    - name: "Aapka Aahar Estimated Meals"
+      unique_id: "IOT-DL-001_meals"
+      state_topic: "aapka_aahar/IOT-DL-001/meals"
+      unit_of_measurement: "meals"
+      availability_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_available: "online"
+      payload_not_available: "offline"
+      icon: "mdi:food"
+
+    - name: "Aapka Aahar Quality Score"
+      unique_id: "IOT-DL-001_quality"
+      state_topic: "aapka_aahar/IOT-DL-001/quality"
+      unit_of_measurement: "%"
+      availability_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_available: "online"
+      payload_not_available: "offline"
+      icon: "mdi:shield-check"
+
+    - name: "Aapka Aahar Safe Remaining"
+      unique_id: "IOT-DL-001_shelf_life"
+      state_topic: "aapka_aahar/IOT-DL-001/shelf_life"
+      unit_of_measurement: "h"
+      device_class: "duration"
+      availability_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_available: "online"
+      payload_not_available: "offline"
+      icon: "mdi:clock-outline"
+
+    - name: "Aapka Aahar Elapsed Time"
+      unique_id: "IOT-DL-001_elapsed_minutes"
+      state_topic: "aapka_aahar/IOT-DL-001/elapsed_minutes"
+      unit_of_measurement: "min"
+      availability_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_available: "online"
+      payload_not_available: "offline"
+      icon: "mdi:timer-sand"
+
+    - name: "Aapka Aahar AI Status"
+      unique_id: "IOT-DL-001_ai_status"
+      state_topic: "aapka_aahar/IOT-DL-001/ai_status"
+      availability_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_available: "online"
+      payload_not_available: "offline"
+      icon: "mdi:brain"
+
+    - name: "Aapka Aahar AI Category"
+      unique_id: "IOT-DL-001_ai_category"
+      state_topic: "aapka_aahar/IOT-DL-001/ai_category"
+      availability_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_available: "online"
+      payload_not_available: "offline"
+      icon: "mdi:tag"
+
+    - name: "Aapka Aahar Recommendation"
+      unique_id: "IOT-DL-001_recommendation"
+      state_topic: "aapka_aahar/IOT-DL-001/recommendation"
+      availability_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_available: "online"
+      payload_not_available: "offline"
+      icon: "mdi:lightbulb-alert"
+
+  binary_sensor:
+    - name: "Aapka Aahar Device Connection"
+      unique_id: "IOT-DL-001_connection"
+      state_topic: "aapka_aahar/IOT-DL-001/availability"
+      payload_on: "online"
+      payload_off: "offline"
+      device_class: "connectivity"
+      icon: "mdi:wifi-check"

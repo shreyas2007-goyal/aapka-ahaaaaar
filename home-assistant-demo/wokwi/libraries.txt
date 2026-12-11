@@ -1,0 +1,9 @@
+PubSubClient
+OneWire
+DallasTemperature
+HX711
+ArduinoJson
+Adafruit GFX Library
+Adafruit SSD1306
+Adafruit SH110X
+DHT sensor library

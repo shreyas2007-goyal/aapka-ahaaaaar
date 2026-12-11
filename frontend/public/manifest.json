@@ -1,0 +1,24 @@
+{
+  "name": "Apna Aahar — Smart Food Rescue",
+  "short_name": "Apna Aahar",
+  "description": "AI-Powered Real-Time Food Surplus Prediction, Smart Matching, and Rescue Dispatch Platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#e11d48",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

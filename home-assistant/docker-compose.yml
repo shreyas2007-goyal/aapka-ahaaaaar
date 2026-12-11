@@ -1,0 +1,30 @@
+# ==============================================================================
+# AAPKA AAHAR — LOCAL IOT MONITORING STACK
+# Home Assistant + Eclipse Mosquitto
+# 100% Local, Free, Open-Source, Zero Cloud
+# ==============================================================================
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: aapka-aahar-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: aapka-aahar-homeassistant
+    restart: unless-stopped
+    ports:
+      - "8123:8123"
+    environment:
+      - TZ=Asia/Kolkata
+    volumes:
+      - ./homeassistant/config:/config
+    depends_on:
+      - mosquitto

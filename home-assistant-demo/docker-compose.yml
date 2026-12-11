@@ -1,0 +1,30 @@
+# ==============================================================================
+# AAPKA AAHAR — 100% LOCAL WOKWI ESP32 + MQTT + HOME ASSISTANT DEMO
+# Services: Eclipse Mosquitto (MQTT + WebSockets) + Home Assistant Core
+# ==============================================================================
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: aapka-aahar-demo-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: aapka-aahar-demo-homeassistant
+    restart: unless-stopped
+    ports:
+      - "8123:8123"
+    environment:
+      - TZ=Asia/Kolkata
+    volumes:
+      - ./homeassistant/config:/config
+    depends_on:
+      - mosquitto

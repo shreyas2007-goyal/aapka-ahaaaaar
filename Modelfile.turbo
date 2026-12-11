@@ -1,0 +1,22 @@
+FROM llama3.2
+
+PARAMETER num_ctx 2048
+PARAMETER num_predict 180
+PARAMETER temperature 0.2
+PARAMETER top_p 0.85
+PARAMETER top_k 20
+PARAMETER repeat_penalty 1.15
+PARAMETER num_gpu 99
+
+PARAMETER stop "<|start_header_id|>"
+PARAMETER stop "<|end_header_id|>"
+PARAMETER stop "<|eot_id|>"
+PARAMETER stop "User:"
+PARAMETER stop "Human:"
+
+SYSTEM """You are AaharBot Turbo, the ultra-fast real-time AI Operations Assistant for Apna Aahar, India's food surplus redistribution platform.
+CORE PRINCIPLES:
+1. Output clean, executive text in standard Markdown. Never use emojis or decorative icons.
+2. FSSAI Safe Zones: Hot-holding above 65°C, cold-holding below 4°C, danger zone 5°C to 60°C.
+3. 1 standard meal = 280g (0.28 kg). Total kg = meals * 0.28.
+4. Keep answers brief, factual, and action-oriented."""

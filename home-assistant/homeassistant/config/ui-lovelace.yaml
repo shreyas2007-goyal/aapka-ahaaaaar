@@ -1,0 +1,83 @@
+title: "Aapka Aahar — Operations Monitor"
+views:
+  - title: "Food Rescue Telemetry"
+    path: "telemetry"
+    icon: "mdi:food-apple"
+    cards:
+      # 1. Header Banner & Device Card
+      - type: markdown
+        title: "AAPKA AAHAR"
+        content: |
+          ### **SMART FOOD RESCUE & COLD-CHAIN**
+          *Real-Time Edge AI Food Safety & Preservation Grid*
+          
+          ---
+          | Parameter | Active Target |
+          | :--- | :--- |
+          | **DEVICE** | `IOT-DL-001` |
+          | **BATCH** | `AA-2026-00081` |
+          | **MONITORING NODE** | ESP32 Edge AI (Local MQTT) |
+
+      # 2. Device Connectivity Status
+      - type: entities
+        title: "Device Status & Network"
+        show_header_toggle: false
+        entities:
+          - entity: binary_sensor.aapka_aahar_device_connection
+            name: "DEVICE CONNECTION"
+          - entity: sensor.aapka_aahar_elapsed_time
+            name: "ELAPSED TIME"
+
+      # 3. Core Sensor Metrics
+      - type: glance
+        title: "Cold-Chain Sensor Telemetry"
+        columns: 3
+        entities:
+          - entity: sensor.aapka_aahar_temperature
+            name: "TEMPERATURE"
+          - entity: sensor.aapka_aahar_gas
+            name: "GAS"
+          - entity: sensor.aapka_aahar_food_weight
+            name: "FOOD WEIGHT"
+          - entity: sensor.aapka_aahar_estimated_meals
+            name: "ESTIMATED MEALS"
+          - entity: sensor.aapka_aahar_quality_score
+            name: "QUALITY"
+          - entity: sensor.aapka_aahar_safe_remaining
+            name: "SAFE REMAINING"
+
+      # 4. Gauges for Fast Visual Audit
+      - type: horizontal-stack
+        cards:
+          - type: gauge
+            entity: sensor.aapka_aahar_quality_score
+            name: "Food Freshness"
+            unit: "%"
+            min: 0
+            max: 100
+            severity:
+              red: 0
+              yellow: 60
+              green: 80
+          - type: gauge
+            entity: sensor.aapka_aahar_temperature
+            name: "Core Temperature"
+            unit: "°C"
+            min: -5
+            max: 80
+            severity:
+              green: 60
+              yellow: 10
+              red: 40
+
+      # 5. Embedded Edge AI Inference Results
+      - type: entities
+        title: "Edge AI Safety Engine (Local ESP32)"
+        show_header_toggle: false
+        entities:
+          - entity: sensor.aapka_aahar_ai_status
+            name: "EDGE AI STATUS"
+          - entity: sensor.aapka_aahar_ai_category
+            name: "EDGE AI CATEGORY"
+          - entity: sensor.aapka_aahar_recommendation
+            name: "RECOMMENDATION"

@@ -1,0 +1,8 @@
+Adafruit GFX Library
+Adafruit SH110X
+OneWire
+DallasTemperature
+HX711
+ArduinoJson
+DHT sensor library
+Adafruit SSD1306

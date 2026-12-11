@@ -1,0 +1,97 @@
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  darkMode: "class",
+  content: [
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        // Design-system tokens (DESIGN_BRIEF.md §4) — light defaults live in globals.css
+        workspace: "var(--bg-primary)",
+        sidebar: "var(--bg-sidebar)",
+        surface: "var(--bg-surface)",
+        surfaceHover: "var(--bg-surface-hover)",
+        surfaceCard: "var(--bg-surface-card)",
+        surfaceMuted: "var(--bg-surface-hover)",
+        darkBg: "var(--bg-primary)",
+        darkBorder: "var(--border-color)",
+        darkBorderLight: "var(--border-color-light)",
+        textPrimary: "var(--text-main)",
+        textSecondary: "var(--text-secondary)",
+        textMuted: "var(--text-muted)",
+        accent: "var(--accent-electric)",
+        accentSelected: "var(--accent-selected)",
+
+        // Legacy aliases kept so pre-existing screens inherit the new tokens
+        lightBg: "var(--bg-primary)",
+        lightSurface: "var(--bg-surface)",
+        lightSurfaceHover: "var(--bg-surface-hover)",
+        lightCard: "var(--bg-surface-card)",
+        lightBorder: "var(--border-color)",
+        lightTextPrimary: "var(--text-main)",
+        lightTextSecondary: "var(--text-secondary)",
+        lightTextMuted: "var(--text-muted)",
+        electric: "var(--text-main)",
+        electricDeep: "var(--bg-surface)",
+        electricBlue: {
+          400: "var(--text-muted)",
+          500: "var(--text-secondary)",
+          600: "var(--text-main)",
+          glow: "transparent",
+        },
+        saffron: "var(--accent-electric)",
+        saffronDeep: "var(--accent-hover)",
+        saffronBright: "var(--accent-electric)",
+        saffronGlow: "transparent",
+        statusGreen: "#16a34a",
+        emeraldDeep: "#15803d",
+        greenGlow: "transparent",
+        primaryRed: "#dc2626",
+        brightRed: "#ef4444",
+        warningAmber: "#d97706",
+        royalBlue: "#2563eb",
+        telemetryCyan: "var(--text-muted)",
+        cyanGlow: "transparent",
+      },
+      fontFamily: {
+        sans: [
+          "var(--font-manrope)",
+          "Manrope",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          '"Segoe UI"',
+          '"Noto Sans Devanagari"',
+          '"Nirmala UI"',
+          "Roboto",
+          '"Helvetica Neue"',
+          "Arial",
+          "sans-serif",
+        ],
+        mono: [
+          "ui-monospace",
+          '"SF Mono"',
+          "SFMono-Regular",
+          "Menlo",
+          "Consolas",
+          '"Liberation Mono"',
+          "monospace",
+        ],
+      },
+      boxShadow: {
+        overlay: "var(--shadow-overlay)",
+        card: "var(--shadow-card)",
+        vibrant: "none",
+        glowCyan: "none",
+        electric: "none",
+        glowGreen: "none",
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;

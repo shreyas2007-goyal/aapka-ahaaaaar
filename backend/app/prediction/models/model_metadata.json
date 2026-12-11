@@ -1,0 +1,102 @@
+{
+  "status": "TRAINED_OPERATIONAL",
+  "dataset_name": "historical_event_catering_10k.csv",
+  "dataset_records_count": 10000,
+  "training_duration_seconds": 5.1,
+  "models": {
+    "surplus_meals_regressor": {
+      "algorithm": "RandomForestRegressor (150 estimators)",
+      "r2_score": 0.9832,
+      "mae_meals": 19.53,
+      "rmse_meals": 40.99,
+      "features": [
+        "expected_guests",
+        "actual_guests",
+        "food_prepared_meals",
+        "elapsed_minutes",
+        "shortfall_guests",
+        "turnout_ratio",
+        "buffer_ratio",
+        "event_type_code",
+        "season_code",
+        "temp_c",
+        "humidity_pct",
+        "rain_mm",
+        "is_weekend"
+      ],
+      "feature_importances": {
+        "food_prepared_meals": 0.716,
+        "shortfall_guests": 0.2303,
+        "buffer_ratio": 0.0412,
+        "turnout_ratio": 0.0042,
+        "expected_guests": 0.002,
+        "actual_guests": 0.0016,
+        "humidity_pct": 0.0013,
+        "temp_c": 0.0012,
+        "elapsed_minutes": 0.001,
+        "season_code": 0.0004,
+        "rain_mm": 0.0004,
+        "is_weekend": 0.0002,
+        "event_type_code": 0.0002
+      },
+      "artifact": "surplus_rf_model.joblib"
+    },
+    "attendance_dropout_regressor": {
+      "algorithm": "GradientBoostingRegressor (120 estimators)",
+      "r2_score": 0.6904,
+      "mae_guests": 43.78,
+      "features": [
+        "expected_guests",
+        "event_type_code",
+        "season_code",
+        "temp_c",
+        "humidity_pct",
+        "rain_mm",
+        "is_weekend",
+        "traffic_congestion_index"
+      ],
+      "artifact": "turnout_dropout_gb_model.joblib"
+    },
+    "spoilage_safety_classifier": {
+      "algorithm": "RandomForestClassifier (100 estimators)",
+      "accuracy": 0.9545,
+      "f1_score": 0.9543,
+      "classes": [
+        "SAFE (>6h)",
+        "MODERATE (3-6h)",
+        "CRITICAL (<3h)"
+      ],
+      "features": [
+        "temp_c",
+        "humidity_pct",
+        "elapsed_minutes",
+        "perishability_score",
+        "has_refrigeration"
+      ],
+      "artifact": "spoilage_rf_model.joblib"
+    }
+  },
+  "event_type_mapping": {
+    "WEDDING": 0,
+    "BANQUET": 1,
+    "CORPORATE": 2,
+    "CANTEEN": 3,
+    "RELIGIOUS_LANGAR": 4,
+    "CONVENTION": 5,
+    "HOTEL_BUFFET": 6
+  },
+  "season_mapping": {
+    "WINTER": 0,
+    "SUMMER": 1,
+    "MONSOON": 2,
+    "AUTUMN_FESTIVE": 3
+  },
+  "cuisine_mapping": {
+    "NORTH_INDIAN": 0,
+    "SOUTH_INDIAN": 1,
+    "MUGHLAI": 2,
+    "CONTINENTAL": 3,
+    "JAIN_TRADITIONAL": 4,
+    "MULTI_CUISINE": 5
+  }
+}

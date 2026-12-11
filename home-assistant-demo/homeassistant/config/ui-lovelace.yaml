@@ -1,0 +1,83 @@
+title: "Aapka Aahar — Smart Food Rescue & Cold-Chain"
+views:
+  - title: "Live Operations"
+    path: "operations"
+    icon: "mdi:food-drumstick"
+    cards:
+      # Section 1: Header Banner & Identifiers
+      - type: markdown
+        title: "AAPKA AAHAR"
+        content: |
+          ### **SMART FOOD RESCUE & COLD-CHAIN**
+          *Real-Time Edge AI Food Safety, Freshness & Rescue Grid*
+          
+          ---
+          | Parameter | Value |
+          | :--- | :--- |
+          | **DEVICE** | `IOT-DL-001` (ESP32 Wokwi Node) |
+          | **BATCH** | `AA-2026-00081` |
+          | **INTELLIGENCE** | Embedded Edge AI (Trained Decision Tree + Regressor) |
+
+      # Section 2: Device Status & Connectivity
+      - type: entities
+        title: "DEVICE STATUS"
+        show_header_toggle: false
+        entities:
+          - entity: binary_sensor.aapka_aahar_device_connection
+            name: "DEVICE CONNECTION"
+          - entity: sensor.aapka_aahar_elapsed_time
+            name: "ELAPSED TIME"
+
+      # Section 3: Real-Time Sensor Data
+      - type: glance
+        title: "REAL-TIME SENSOR DATA"
+        columns: 4
+        entities:
+          - entity: sensor.aapka_aahar_temperature
+            name: "Temperature"
+          - entity: sensor.aapka_aahar_gas
+            name: "Gas"
+          - entity: sensor.aapka_aahar_food_weight
+            name: "Food Weight"
+          - entity: sensor.aapka_aahar_estimated_meals
+            name: "Estimated Meals"
+
+      # Gauges for Fast Visual Audit
+      - type: horizontal-stack
+        cards:
+          - type: gauge
+            entity: sensor.aapka_aahar_quality_score
+            name: "Food Freshness (Quality)"
+            unit: "%"
+            min: 0
+            max: 100
+            severity:
+              red: 0
+              yellow: 60
+              green: 80
+          - type: gauge
+            entity: sensor.aapka_aahar_temperature
+            name: "Core Food Temperature"
+            unit: "°C"
+            min: 0
+            max: 80
+            severity:
+              green: 60
+              yellow: 10
+              red: 40
+
+      # Section 4: Edge AI Prediction & Action
+      - type: entities
+        title: "EDGE AI"
+        show_header_toggle: false
+        entities:
+          - entity: sensor.aapka_aahar_ai_status
+            name: "AI STATUS"
+          - entity: sensor.aapka_aahar_quality_score
+            name: "QUALITY"
+          - entity: sensor.aapka_aahar_safe_remaining
+            name: "SAFE REMAINING"
+          - entity: sensor.aapka_aahar_recommendation
+            name: "RECOMMENDATION"
+          - entity: sensor.aapka_aahar_ai_category
+            name: "CATEGORY CODE"
