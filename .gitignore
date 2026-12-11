@@ -13,6 +13,8 @@ frontend/.next/
 frontend/out/
 frontend/tsconfig.tsbuildinfo
 .pytest_cache/
+.netlify/
+frontend/.netlify/
 
 # Environment variables & secrets (NEVER commit)
 .env
