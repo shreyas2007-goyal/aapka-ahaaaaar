@@ -15,7 +15,7 @@ export default function AgentationWidget() {
     setMounted(true);
   }, []);
 
-  if (!mounted) return null;
+  if (!mounted || process.env.NODE_ENV !== "development") return null;
 
   return <Agentation />;
 }

@@ -298,6 +298,19 @@ CREATE TABLE IF NOT EXISTS routes (
   status TEXT,
   created_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS ivr_call_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  call_sid TEXT,
+  caller_phone TEXT,
+  location_text TEXT,
+  food_description TEXT,
+  estimated_meals INTEGER,
+  batch_id TEXT,
+  status TEXT,
+  language TEXT,
+  created_at TEXT
+);
 `;
 
 const JSON_COLS = new Set(["extraction_metadata", "metadata_json", "waypoints"]);

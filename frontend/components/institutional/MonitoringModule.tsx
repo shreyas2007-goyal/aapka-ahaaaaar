@@ -286,7 +286,7 @@ export const MonitoringModule: React.FC = () => {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-bold text-white tracking-tight">
-                    {hi ? "Wokwi लाइव हार्डवेयर सिमुलेटर एवं एलईडी टेस्टबेंच" : "Wokwi Live Hardware Simulation & Circuit Bench"}
+                    {hi ? "ESP32 लाइव हार्डवेयर सिमुलेटर एवं एलईडी टेस्टबेंच" : "ESP32 Live Hardware Simulation & Circuit Bench"}
                   </h2>
                   <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-blue-900/60 text-blue-300 border border-blue-700 rounded-full">
                     ESP32-WROOM-32
@@ -298,25 +298,6 @@ export const MonitoringModule: React.FC = () => {
                     : "Change sensor values below: LED indicator lights (Green/Yellow/Red) and acoustic buzzer respond in real-time."}
                 </p>
               </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleCopyWokwi}
-                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-slate-300 flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                {copiedWokwi ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedWokwi ? "Copied JSON!" : "Copy diagram.json"}
-              </button>
-              <a
-                href="https://wokwi.com/projects/new/esp32"
-                target="_blank"
-                rel="noreferrer"
-                className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>Open Wokwi Simulator</span>
-              </a>
             </div>
           </div>
 
@@ -702,11 +683,11 @@ export const MonitoringModule: React.FC = () => {
           <div>
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
               {hi
-                ? "Wokwi हार्डवेयर एवं सेंसर विनिर्देश निर्देशिका (Explicit Hardware & Pinout)"
-                : "Explicit Wokwi Hardware Components & ESP32 Pinout Specifications"}
+                ? "ESP32 हार्डवेयर एवं सेंसर विनिर्देश निर्देशिका (Hardware & Pinout)"
+                : "ESP32 Hardware Components & Pinout Specifications"}
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Exact component identifiers and physical wiring connections matching Wokwi.com ESP32 electronic simulator.
+              Exact component identifiers and physical wiring connections for the ESP32 telemetry node.
             </p>
           </div>
         </div>

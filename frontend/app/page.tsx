@@ -372,13 +372,13 @@ export default function Home() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
         {/* Top Header Toolbar */}
-        <header className="sticky top-0 z-40 h-16 shrink-0 bg-[var(--aa-workspace)] border-b border-[var(--aa-line)] px-4 sm:px-6 flex items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-40 h-14 sm:h-16 shrink-0 bg-[var(--aa-workspace)] border-b border-[var(--aa-line)] px-2.5 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 shadow-xs">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setIsMobileNavOpen(true)}
               aria-label="Open menu"
-              className="p-1.5 -ml-1 rounded-md hover:bg-[var(--aa-hover)] text-[var(--aa-ink-muted)] lg:hidden"
+              className="p-1.5 -ml-0.5 rounded-md hover:bg-[var(--aa-hover)] text-[var(--aa-ink-muted)] lg:hidden shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -398,9 +398,9 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Searchable Geographic Location Selector */}
-            <div className="relative flex items-center">
+            <div className="relative flex items-center max-w-[125px] sm:max-w-none">
               <LocationPicker
                 value={selectedLocation}
                 onChange={handleLocationSelect}
@@ -416,7 +416,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setIsAccountModalOpen(true)}
-              className="flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full border border-[var(--aa-line)] bg-[var(--aa-workspace)] hover:bg-[var(--aa-hover)] transition-colors shadow-xs cursor-pointer"
+              className="flex items-center gap-2 h-9 pl-1.5 pr-1.5 md:pr-3 rounded-full border border-[var(--aa-line)] bg-[var(--aa-workspace)] hover:bg-[var(--aa-hover)] transition-colors shadow-xs cursor-pointer shrink-0"
               title={t.switchRole}
               aria-label={`${currentUser?.name} — ${t.switchRole}`}
             >
