@@ -183,47 +183,6 @@ export const IoTMonitor: React.FC<IoTMonitorProps> = ({
         </div>
       </div>
 
-      {/* Wokwi Hardware Simulator & Edge AI Card */}
-      <div className="p-4 rounded-xl border border-cyan-500/30 bg-gradient-to-r from-cyan-500/5 via-blue-500/5 to-emerald-500/5 dark:from-cyan-950/20 dark:to-emerald-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
-              {language === "hi" ? "Wokwi ESP32 एज एआई सिम्युलेटर तैयार" : "Wokwi ESP32 Edge AI Hardware Simulator Ready"}
-            </span>
-            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-cyan-500/20 text-cyan-800 dark:text-cyan-300">
-              95.7% ML Accuracy
-            </span>
-          </div>
-          <p className="text-xs text-[var(--aa-text-secondary)] leading-relaxed">
-            {language === "hi"
-              ? "10,000 खान-पान और कोल्ड-चेन रिकॉर्ड्स पर प्रशिक्षित एज मॉडल ESP32 फर्मवेयर (sketch.ino) में एम्बेड किया गया है। DS18B20, MQ-135 गैस, 50kg लोड सेल, OLED और बज़र Wokwi पर लाइव टेस्ट करें।"
-              : "Edge AI model trained on 10,000 catering & cold-chain records is embedded into ESP32 firmware (sketch.ino). Test DS18B20 temp, MQ-135 gas, 50kg load cell, OLED & buzzer live on Wokwi."}
-          </p>
-          <div className="text-[11px] font-mono text-[var(--aa-muted)] flex flex-wrap gap-2 pt-0.5">
-            <span>DS18B20: GPIO 4</span>
-            <span>•</span>
-            <span>MQ-135: GPIO 34</span>
-            <span>•</span>
-            <span>HX711: GPIO 18/19</span>
-            <span>•</span>
-            <span>OLED: I2C 21/22</span>
-            <span>•</span>
-            <span>LEDs: 26/27/14</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <a
-            href="https://wokwi.com/projects/new/esp32"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ui-btn ui-btn-primary text-xs flex items-center gap-1.5 shadow-sm"
-          >
-            <span>{language === "hi" ? "Wokwi पर सिम्युलेट करें" : "Simulate on Wokwi"}</span>
-            <span className="text-[11px]">↗</span>
-          </a>
-        </div>
-      </div>
       <div className="tech-panel p-5 bg-[var(--aa-white)] border border-[var(--aa-line)] rounded-xl shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--aa-line)] pb-4">
           <div className="flex items-center space-x-3">

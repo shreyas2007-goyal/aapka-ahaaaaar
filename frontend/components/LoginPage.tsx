@@ -321,7 +321,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       name: isHi ? "हार्डवेयर एवं सिस्टम एकीकरण" : "System & Hardware Integrations",
       category: "Hardware / IoT",
       role: "ADMIN",
-      desc: isHi ? "ईएसपी32 वोकवी सिमुलेशन, मॉस्किटो एमक्यूटीटी ब्रोकर, होम असिस्टेंट और वेबहुक।" : "MQTT broker bridge, Wokwi ESP32 simulator, Home Assistant webhooks, and REST API.",
+      desc: isHi ? "ईएसपी32 एज एआई टेलीमेट्री, मॉस्किटो एमक्यूटीटी ब्रोकर, होम असिस्टेंट और वेबहुक।" : "MQTT broker bridge, ESP32 Edge AI telemetry, Home Assistant webhooks, and REST API.",
       badge: "IoT Bridge",
       accent: "border-slate-500/20 text-slate-600 dark:text-slate-400 bg-slate-500/5",
     },
