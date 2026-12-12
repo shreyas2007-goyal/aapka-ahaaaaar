@@ -1,9 +1,10 @@
 "use client";
 
 import { Language, useLanguage, getTranslation } from "../lib/i18n";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   Mic,
+  Camera,
   Image as ImageIcon,
   Check,
   Edit2,
@@ -77,9 +78,13 @@ export const ReportSurplus: React.FC<ReportSurplusProps> = ({
 
   // Vision State
   const [visionResult, setVisionResult] = useState<any | null>(null);
+  const [capturedPhotoUrl, setCapturedPhotoUrl] = useState<string | null>(null);
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
   const [activePreset, setActivePreset] = useState<number | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const speechRecognitionRef = useRef<any>(null);
+  const voiceIntervalRef = useRef<any>(null);
 
   // Quick Form State
   const [quickForm, setQuickForm] = useState({
@@ -125,10 +130,65 @@ export const ReportSurplus: React.FC<ReportSurplusProps> = ({
     if (!isRecording) {
       setIsRecording(true);
       setVoiceSeconds(0);
-      const interval = setInterval(() => {
+      setErrorMessage(null);
+
+      const SpeechRecognition =
+        typeof window !== "undefined"
+          ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+          : null;
+
+      if (SpeechRecognition) {
+        try {
+          const recognition = new SpeechRecognition();
+          recognition.lang = hi ? "hi-IN" : "en-IN";
+          recognition.interimResults = true;
+          recognition.continuous = false;
+          let finalTranscript = "";
+
+          recognition.onresult = (event: any) => {
+            let interim = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const t = event.results[i][0].transcript;
+              if (event.results[i].isFinal) {
+                finalTranscript += t + " ";
+              } else {
+                interim += t;
+              }
+            }
+            const combined = (finalTranscript + interim).trim();
+            if (combined) setAiText(combined);
+          };
+
+          recognition.onerror = () => {
+            clearInterval(voiceIntervalRef.current);
+            setIsRecording(false);
+          };
+
+          recognition.onend = () => {
+            clearInterval(voiceIntervalRef.current);
+            setIsRecording(false);
+            const txt = finalTranscript.trim();
+            if (txt) {
+              setAiText(txt);
+              handleRunExtraction(txt);
+            }
+          };
+
+          speechRecognitionRef.current = recognition;
+          recognition.start();
+          voiceIntervalRef.current = setInterval(() => {
+            setVoiceSeconds((prev) => prev + 1);
+          }, 1000);
+          return;
+        } catch {
+          // Fall through to simulated voice note if SpeechRecognition fails
+        }
+      }
+
+      voiceIntervalRef.current = setInterval(() => {
         setVoiceSeconds((prev) => {
           if (prev >= 4) {
-            clearInterval(interval);
+            clearInterval(voiceIntervalRef.current);
             setIsRecording(false);
             const voiceTranscript = "लगभग 80 लोगों का शाकाहारी खाना (Veg Biryani & Dal) बचा है, pickup तुरंत हो सकता है।";
             setAiText(voiceTranscript);
@@ -139,15 +199,19 @@ export const ReportSurplus: React.FC<ReportSurplusProps> = ({
         });
       }, 1000);
     } else {
+      clearInterval(voiceIntervalRef.current);
+      try {
+        speechRecognitionRef.current?.stop();
+      } catch {}
       setIsRecording(false);
     }
   };
 
-  const handleSimulateVisionScan = async () => {
+  const runVisionEstimation = async (hint = "Indian Banquet Curry & Biryani") => {
     try {
       setIsAnalyzingImage(true);
       setErrorMessage(null);
-      const res = await estimateVision("Indian Banquet Curry & Biryani");
+      const res = await estimateVision(hint);
       setVisionResult(res);
       setAiText(
         `CV Estimate: ${res.total_estimated_meals} meals detected (${res.detected_trays.map((t: any) => t.food_type).join(", ")}). Ready for pickup.`
@@ -160,6 +224,24 @@ export const ReportSurplus: React.FC<ReportSurplusProps> = ({
     } finally {
       setIsAnalyzingImage(false);
     }
+  };
+
+  const handleSimulateVisionScan = () => {
+    if (cameraInputRef.current) {
+      cameraInputRef.current.value = "";
+      cameraInputRef.current.click();
+    } else {
+      runVisionEstimation();
+    }
+  };
+
+  const handleCameraPhotoSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const previewUrl = URL.createObjectURL(file);
+    setCapturedPhotoUrl(previewUrl);
+    const hint = file.name ? file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ") : "Indian Banquet Curry & Biryani";
+    await runVisionEstimation(hint || "Indian Banquet Curry & Biryani");
   };
 
   const handleConfirmExtraction = async () => {
@@ -388,18 +470,36 @@ export const ReportSurplus: React.FC<ReportSurplusProps> = ({
                     ? "वॉइस नोट"
                     : "Voice note"}
                 </button>
+                <input
+                  ref={cameraInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleCameraPhotoSelected}
+                  className="hidden"
+                />
                 <button
                   type="button"
                   onClick={handleSimulateVisionScan}
                   disabled={isAnalyzingImage}
                   className="inline-flex items-center gap-2 h-11 px-4 rounded-xl border border-[var(--aa-line)] bg-[var(--aa-white)] text-[13px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--aa-panel)] transition-colors duration-150 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                 >
-                  <ImageIcon className="w-4 h-4" aria-hidden />
+                  <Camera className="w-4 h-4" aria-hidden />
                   {isAnalyzingImage
                     ? hi ? "जाँच रहे हैं…" : "Checking…"
-                    : hi ? "ट्रे फोटो (CV)" : "Tray photo (CV)"}
+                    : hi ? "ट्रे फोटो (कैमरा)" : "Tray photo (Camera)"}
                 </button>
               </div>
+              {capturedPhotoUrl ? (
+                <div className="w-full flex items-center gap-3 p-2.5 rounded-xl border border-[var(--aa-line)] bg-[var(--aa-panel)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={capturedPhotoUrl} alt="Captured tray preview" className="w-12 h-12 rounded-lg object-cover border border-[var(--aa-line)] shrink-0" />
+                  <div className="min-w-0 text-xs text-[var(--text-secondary)]">
+                    <div className="font-semibold text-[var(--aa-ink)]">{hi ? "कैमरा फ़ोटो कैप्चर हुई" : "Tray photo captured"}</div>
+                    <div className="truncate">{visionResult ? `${visionResult.total_estimated_meals} meals estimated` : "Analyzing..."}</div>
+                  </div>
+                </div>
+              ) : null}
 
               <button
                 type="button"

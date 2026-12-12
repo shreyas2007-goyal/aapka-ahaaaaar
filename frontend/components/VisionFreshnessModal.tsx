@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { RotateCw, Info, ShieldCheck, Clock } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { RotateCw, Info, ShieldCheck, Clock, Camera } from "lucide-react";
 import { inspectFoodVision, fetchVisionSamples, fetchVisionDatabaseItems } from "../lib/api";
 import { Language, useLanguage, getTranslation } from "../lib/i18n";
 import { PageHeader, Badge, EmptyState } from "./ui";
@@ -85,6 +85,8 @@ export const VisionFreshnessModal: React.FC<VisionFreshnessModalProps> = ({
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [showMethod, setShowMethod] = useState(false);
+  const [capturedPhotoUrl, setCapturedPhotoUrl] = useState<string | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     loadData();
@@ -217,6 +219,46 @@ export const VisionFreshnessModal: React.FC<VisionFreshnessModalProps> = ({
                 );
               })
             )}
+          </div>
+
+          <div className="mt-4 space-y-2.5">
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setCapturedPhotoUrl(URL.createObjectURL(file));
+                const derivedHint = file.name ? file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ") : "Fresh tray capture";
+                setCustomHint(derivedHint);
+                runInspection(selectedSample);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (cameraInputRef.current) {
+                  cameraInputRef.current.value = "";
+                  cameraInputRef.current.click();
+                }
+              }}
+              className="w-full ui-btn ui-btn-secondary flex items-center justify-center gap-2"
+            >
+              <Camera className="w-4 h-4 text-[var(--aa-pink)]" />
+              <span>{hi ? "फ़ोन कैमरे से फ़ोटो लें" : "Snap Tray Photo (Phone Camera)"}</span>
+            </button>
+            {capturedPhotoUrl ? (
+              <div className="flex items-center gap-2.5 p-2 rounded-xl border border-[var(--aa-line)] bg-[var(--aa-panel)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={capturedPhotoUrl} alt="Captured food tray" className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                <span className="text-xs text-[var(--text-secondary)] truncate">
+                  {hi ? "कैमरा फोटो स्कैन की गई" : "Camera photo inspected"}
+                </span>
+              </div>
+            ) : null}
           </div>
 
           <div className="mt-4">

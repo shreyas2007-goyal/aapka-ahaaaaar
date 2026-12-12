@@ -952,14 +952,13 @@ export default function Home() {
       {/* Mobile Bottom Navigation Bar (Phones) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--aa-workspace)]/95 backdrop-blur-md border-t border-[var(--aa-line)] px-1 py-1.5 flex items-center justify-around shadow-lg"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--aa-workspace)]/95 backdrop-blur-md border-t border-[var(--aa-line)] px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-lg"
       >
         {[
           { id: "overview", label: language === "hi" ? "होम" : "Home", icon: LayoutDashboard },
           { id: "report", label: language === "hi" ? "रिपोर्ट" : "Report", icon: FilePlus2 },
           { id: "batches", label: language === "hi" ? "बैच" : "Batches", icon: Package },
           { id: "dispatch", label: language === "hi" ? "डिस्पैच" : "Dispatch", icon: Truck },
-          { id: "chatbot", label: language === "hi" ? "एआई" : "AI Help", icon: Bot },
         ].map((item) => {
           const Icon = item.icon;
           const active = currentTab === item.id;
@@ -979,6 +978,18 @@ export default function Home() {
             </button>
           );
         })}
+        <button
+          type="button"
+          onClick={() => setIsMobileNavOpen(true)}
+          className={`flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-lg min-w-[56px] transition-colors ${
+            isMobileNavOpen
+              ? "text-[var(--aa-pink)] bg-[var(--aa-pink-soft)] font-semibold"
+              : "text-[var(--aa-ink-muted)] hover:text-[var(--aa-ink)]"
+          }`}
+        >
+          <Menu className="w-5 h-5" />
+          <span className="text-[10px] leading-tight">{language === "hi" ? "सभी" : "All Tools"}</span>
+        </button>
       </nav>
     </div>
   );

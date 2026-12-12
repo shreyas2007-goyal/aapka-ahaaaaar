@@ -103,6 +103,8 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
   const [statesList, setStatesList] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
+  const [isLocatingGps, setIsLocatingGps] = useState(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -221,6 +223,40 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
       : Object.values(DEFAULT_LOCATIONS);
   }, [searchQuery, searchResults, activeTab, statesList, curatedRegions]);
 
+  const handleUseMyGps = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGpsError("GPS is not supported on this device");
+      return;
+    }
+    setIsLocatingGps(true);
+    setGpsError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setIsLocatingGps(false);
+        const lat = Number(pos.coords.latitude.toFixed(4));
+        const lng = Number(pos.coords.longitude.toFixed(4));
+        handleSelect({
+          id: "gps-current",
+          name: "My Phone GPS",
+          secondary_text: `${lat.toFixed(3)}, ${lng.toFixed(3)} · Live Device Location`,
+          type: "LOCALITY",
+          state_name: "Live GPS",
+          district: "Current Location",
+          city: "Current Location",
+          latitude: lat,
+          longitude: lng,
+          zoom: 14,
+          has_coverage: true,
+        });
+      },
+      (err) => {
+        setIsLocatingGps(false);
+        setGpsError(err.message || "Allow location permission to use phone GPS");
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
   const handleSelect = (item: GeoLocationItem) => {
     onChange(item);
     setIsOpen(false);
@@ -294,10 +330,10 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={`Geographic location: ${currentLocation.name}. Press to open location picker.`}
-        className="group relative flex items-center justify-between gap-2.5 min-h-[44px] py-1.5 px-3 rounded-[12px] border border-[var(--aa-line)] bg-[var(--aa-surface)] hover:bg-[var(--aa-hover)] text-left transition-all duration-150 shadow-[var(--aa-control-shadow)] focus:outline-none focus:ring-2 focus:ring-[var(--aa-pink)] focus:border-transparent min-w-[210px] sm:min-w-[240px] max-w-[320px]"
+        className="group relative flex items-center justify-between gap-1.5 sm:gap-2.5 min-h-[40px] sm:min-h-[44px] py-1 sm:py-1.5 px-2 sm:px-3 rounded-[12px] border border-[var(--aa-line)] bg-[var(--aa-surface)] hover:bg-[var(--aa-hover)] text-left transition-all duration-150 shadow-[var(--aa-control-shadow)] focus:outline-none focus:ring-2 focus:ring-[var(--aa-pink)] focus:border-transparent min-w-0 max-w-[136px] sm:min-w-[230px] sm:max-w-[300px]"
       >
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="flex-shrink-0 w-7 h-7 rounded-[8px] bg-[var(--aa-hover)] text-[var(--aa-pink)] flex items-center justify-center transition-transform group-hover:scale-105">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
+          <div className="flex-shrink-0 w-6 h-6 sm:w-7 sm:h-7 rounded-[8px] bg-[var(--aa-hover)] text-[var(--aa-pink)] flex items-center justify-center transition-transform group-hover:scale-105">
             {currentLocation.type === "NATIONAL" ? (
               <Globe2 className="w-3.5 h-3.5" />
             ) : (
@@ -305,10 +341,10 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
             )}
           </div>
           <div className="flex flex-col min-w-0 justify-center">
-            <span className="text-[13px] font-semibold leading-[18px] text-[var(--aa-ink)] truncate">
+            <span className="text-[12px] sm:text-[13px] font-semibold leading-[16px] sm:leading-[18px] text-[var(--aa-ink)] truncate">
               {currentLocation.name}
             </span>
-            <span className="text-[11px] font-normal leading-[14px] text-[var(--text-muted)] truncate">
+            <span className="hidden sm:block text-[11px] font-normal leading-[14px] text-[var(--text-muted)] truncate">
               {getSubLabel(currentLocation)}
             </span>
           </div>
@@ -321,15 +357,27 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
         />
       </button>
 
-      {/* Popover Dropdown: Clean, authentic, restrained luxury */}
+      {/* Popover Dropdown: Mobile-safe fixed inset on phones, anchored right on desktop */}
       {isOpen && (
         <div
           role="dialog"
           aria-label="Location selector"
-          className="absolute left-0 mt-2 w-[360px] sm:w-[420px] max-h-[500px] rounded-[16px] border border-[var(--aa-line)] bg-[var(--aa-surface)] shadow-2xl z-50 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
+          className="fixed inset-x-3 top-16 sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 w-auto sm:w-[420px] max-h-[75vh] sm:max-h-[500px] rounded-[16px] border border-[var(--aa-line)] bg-[var(--aa-surface)] shadow-2xl z-50 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
         >
           {/* Search Header */}
           <div className="p-3 border-b border-[var(--aa-line)] bg-[var(--aa-canvas)]/50 shrink-0">
+            <button
+              type="button"
+              onClick={handleUseMyGps}
+              disabled={isLocatingGps}
+              className="w-full mb-2.5 h-10 px-3 rounded-[10px] border border-[var(--aa-pink)]/30 bg-[var(--aa-pink-soft)] text-[var(--aa-pink)] text-[12px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              <Navigation className={`w-3.5 h-3.5 ${isLocatingGps ? "animate-spin" : ""}`} />
+              <span>{isLocatingGps ? "Detecting Phone GPS..." : "Use My Current Phone GPS"}</span>
+            </button>
+            {gpsError ? (
+              <p className="text-[11px] text-rose-600 mb-2 px-1">{gpsError}</p>
+            ) : null}
             <div className="relative flex items-center">
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 pointer-events-none" />
               <input

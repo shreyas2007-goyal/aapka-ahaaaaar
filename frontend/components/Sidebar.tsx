@@ -479,12 +479,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* ---- Mobile drawer (<1024px): full grouped navigation ---- */}
       {isOpenMobile ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation"
-          className="fixed top-0 left-0 z-50 h-screen w-[280px] max-w-[85vw] bg-[var(--aa-workspace)] border-r border-[var(--aa-line)] flex flex-col lg:hidden shadow-2xl"
-        >
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] lg:hidden"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
+            className="fixed top-0 left-0 z-50 h-[100dvh] w-[285px] max-w-[85vw] bg-[var(--aa-workspace)] border-r border-[var(--aa-line)] flex flex-col lg:hidden shadow-2xl"
+          >
           <div className="flex items-center justify-between px-4 h-16 shrink-0 border-b border-[var(--aa-line)]">
             <Logo size="sm" showTagline={false} language={language} />
             <button
@@ -541,7 +547,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               Log out
             </button>
           </div>
-        </div>
+          </div>
+        </>
       ) : null}
     </>
   );
