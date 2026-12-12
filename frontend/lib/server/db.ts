@@ -1,4 +1,5 @@
 import { Pool, PoolClient, types } from "pg";
+import { sqliteExec, sqliteQuery } from "./sqlite_fallback";
 
 // Timestamps are stored as naive UTC (Python utcnow()). Parse them as raw
 // strings and expose ISO-like "YYYY-MM-DDTHH:MM:SS" so JSON output matches
@@ -8,6 +9,11 @@ types.setTypeParser(1114, (val: string) => val.replace(" ", "T"));
 types.setTypeParser(1184, (val: string) => val.replace(" ", "T"));
 
 let pool: Pool | null = null;
+
+function hasPostgresUrl(): boolean {
+  const url = (process.env.DATABASE_URL || "").trim();
+  return url.startsWith("postgres://") || url.startsWith("postgresql://");
+}
 
 export function getPool(): Pool {
   if (!pool) {
@@ -25,6 +31,9 @@ export function getPool(): Pool {
 }
 
 export async function q<T = any>(text: string, params: any[] = []): Promise<T[]> {
+  if (!hasPostgresUrl()) {
+    return sqliteQuery<T>(text, params);
+  }
   const res = await getPool().query(text, params);
   return res.rows as T[];
 }
@@ -35,11 +44,37 @@ export async function one<T = any>(text: string, params: any[] = []): Promise<T 
 }
 
 export async function exec(text: string, params: any[] = []): Promise<number> {
+  if (!hasPostgresUrl()) {
+    return sqliteExec(text, params);
+  }
   const res = await getPool().query(text, params);
   return res.rowCount ?? 0;
 }
 
 export async function withTx<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  if (!hasPostgresUrl()) {
+    await sqliteExec("BEGIN");
+    const client = {
+      query: async (text: string, params: any[] = []) => {
+        const isSelectOrReturning = /^\s*(SELECT|WITH)\b|\bRETURNING\b/i.test(text);
+        if (isSelectOrReturning) {
+          const rows = await sqliteQuery(text, params);
+          return { rows, rowCount: rows.length };
+        }
+        const rowCount = await sqliteExec(text, params);
+        return { rows: [], rowCount };
+      },
+    } as unknown as PoolClient;
+    try {
+      const out = await fn(client);
+      await sqliteExec("COMMIT");
+      return out;
+    } catch (e) {
+      await sqliteExec("ROLLBACK");
+      throw e;
+    }
+  }
+
   const client = await getPool().connect();
   try {
     await client.query("BEGIN");

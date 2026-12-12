@@ -2,6 +2,9 @@ const BACKEND_INTERNAL_URL = process.env.BACKEND_INTERNAL_URL || process.env.INT
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    serverComponentsExternalPackages: ['sql.js'],
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },
