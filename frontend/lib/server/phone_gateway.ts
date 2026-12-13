@@ -2,7 +2,6 @@ import crypto from "crypto";
 
 const OTP_SECRET =
   process.env.OTP_SECRET ||
-  process.env.DATABASE_URL ||
   "apna-aahar-stateless-otp-secret-2026";
 
 export function normalizeIndianPhone(raw: string): string {
