@@ -37,14 +37,14 @@ import { fetchPassportsList, fetchPassport, scanPassportQR, fetchIoTTelemetry } 
 import { Language, useLanguage } from "../lib/i18n";
 
 // Dynamic import for Leaflet map to prevent SSR window reference error
-const ZomatoDeliveryMap = dynamic(
+const LiveDeliveryMap = dynamic(
   () => import("./ZomatoDeliveryMap"),
   {
     ssr: false,
     loading: () => (
       <div className="w-full h-[380px] sm:h-[440px] rounded-2xl border border-[var(--aa-line)] bg-[var(--aa-panel)] flex flex-col items-center justify-center gap-3">
-        <div className="w-7 h-7 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-        <span className="text-xs text-[var(--aa-muted)] font-medium">Loading Zomato Live Map...</span>
+        <div className="w-7 h-7 border-2 border-[var(--aa-pink)] border-t-transparent rounded-full animate-spin" />
+        <span className="text-xs text-[var(--aa-muted)] font-medium">Loading Live Delivery Map...</span>
       </div>
     ),
   }
@@ -65,8 +65,8 @@ export const FoodPassportModal: React.FC<FoodPassportModalProps> = ({
   const language = propLanguage || context?.language || "en";
   const isHi = language === "hi";
 
-  // Primary Tab: "REGISTRY" vs "ZOMATO_TRACKER"
-  const [activeTab, setActiveTab] = useState<"REGISTRY" | "ZOMATO_TRACKER">("REGISTRY");
+  // Primary Tab: "REGISTRY" vs "LIVE_DELIVERY"
+  const [activeTab, setActiveTab] = useState<"REGISTRY" | "LIVE_DELIVERY">("REGISTRY");
 
   // Data states
   const [passportsList, setPassportsList] = useState<any[]>([]);
@@ -330,12 +330,12 @@ export const FoodPassportModal: React.FC<FoodPassportModalProps> = ({
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--aa-ink)]">
-              {isHi ? "डिजिटल फ़ूड पासपोर्ट व ज़ोमैटो-स्टाइल रूट ट्रैकर" : "Digital food passport & live delivery tracking"}
+              {isHi ? "डिजिटल फ़ूड पासपोर्ट व लाइव डिलीवरी ट्रैकर" : "Digital food passport & live delivery tracking"}
             </h1>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-3xl leading-relaxed">
               {isHi
                 ? "अविभाज्य क्यूआर पासपोर्ट, राइडर टोकन स्वीकृति, लाइव जीपीएस मैप और वास्तविक समय ईटीए (ETA) द्वारा भोजन सुपुर्दगी ट्रैक करें।"
-                : "Single-use cryptographic food passports, rider acceptance tokens, live Zomato-grade route map, and real-time delivery ETA countdown."}
+                : "Single-use cryptographic food passports, rider acceptance tokens, live route map, and real-time delivery ETA countdown."}
             </p>
           </div>
 
@@ -350,12 +350,11 @@ export const FoodPassportModal: React.FC<FoodPassportModalProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab("ZOMATO_TRACKER")}
-              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all ${ activeTab === "ZOMATO_TRACKER" ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold shadow-md shadow-blue-600/25" : "text-[var(--text-secondary)] hover:text-[var(--aa-ink)] dark:hover:text-white" }`}
+              onClick={() => setActiveTab("LIVE_DELIVERY")}
+              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all ${ activeTab === "LIVE_DELIVERY" ? "bg-[var(--aa-action)] text-[var(--aa-on-action)] font-bold shadow-sm" : "text-[var(--text-secondary)] hover:text-[var(--aa-ink)] dark:hover:text-white" }`}
             >
               <Truck className="w-3.5 h-3.5" />
-              <span>{isHi ? "ज़ोमैटो लाइव रूट ट्रैकर" : "Live delivery"}</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>{isHi ? "लाइव डिलीवरी" : "Live delivery"}</span>
             </button>
           </div>
         </div>
@@ -401,9 +400,9 @@ export const FoodPassportModal: React.FC<FoodPassportModalProps> = ({
       </div>
 
       {/* ========================================================================= */}
-      {/* MODE 1: ZOMATO-STYLE LIVE ROUTE & RIDER TRACKING VIEW                     */}
+      {/* MODE 1: LIVE ROUTE & RIDER TRACKING VIEW                                  */}
       {/* ========================================================================= */}
-      {activeTab === "ZOMATO_TRACKER" && (
+      {activeTab === "LIVE_DELIVERY" && (
         <div className="space-y-6 animate-fadeIn">
           {/* Notification / Call Alert Banner */}
           {callAlert && (
@@ -413,7 +412,7 @@ export const FoodPassportModal: React.FC<FoodPassportModalProps> = ({
             </div>
           )}
 
-          {/* Big Zomato Live Delivery Header Banner */}
+          {/* Live Delivery Header Banner */}
           <div className="ui-card p-5 sm:p-7">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
@@ -485,7 +484,7 @@ export const FoodPassportModal: React.FC<FoodPassportModalProps> = ({
               </div>
             </div>
 
-            {/* Zomato 4-Stage Delivery Progress Bar */}
+            {/* 4-Stage Delivery Progress Bar */}
             <div className="mt-6 pt-5 border-t border-[var(--border-color)]">
               <div className="grid grid-cols-4 gap-2 text-center text-xs">
                 {/* Step 1: Token Minted */}
@@ -553,9 +552,9 @@ export const FoodPassportModal: React.FC<FoodPassportModalProps> = ({
 
           {/* Main Grid: Interactive Map + Delivery Partner Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left 8 Cols: Interactive Zomato Delivery Map */}
+            {/* Left 8 Cols: Interactive Live Delivery Map */}
             <div className="lg:col-span-8 space-y-4">
-              <ZomatoDeliveryMap
+              <LiveDeliveryMap
                 origin={originInfo}
                 destination={destinationInfo}
                 rider={riderProfile}
@@ -596,7 +595,7 @@ export const FoodPassportModal: React.FC<FoodPassportModalProps> = ({
 
             {/* Right 4 Cols: Rider Profile Card & Delivery Token QR */}
             <div className="lg:col-span-4 space-y-5">
-              {/* Delivery Partner Profile Card (Zomato UI) */}
+              {/* Delivery Partner Profile Card */}
               <div className="bg-[var(--aa-white)] border border-[var(--aa-line)] rounded-2xl p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between border-b border-[var(--aa-line)] pb-3">
                   <span className="text-[12px] font-bold text-[var(--aa-muted)]">
@@ -876,15 +875,15 @@ export const FoodPassportModal: React.FC<FoodPassportModalProps> = ({
                           </div>
                         </div>
 
-                        {/* Quick Zomato Track Button */}
+                        {/* Quick Track Delivery Button */}
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             selectPassport(item.token);
-                            setActiveTab("ZOMATO_TRACKER");
+                            setActiveTab("LIVE_DELIVERY");
                           }}
                           className="px-2.5 py-1 text-[12px] font-semibold text-[var(--aa-muted)] hover:text-[var(--aa-ink)] bg-[var(--aa-panel)] hover:bg-[var(--aa-hover)] rounded-lg border border-[var(--aa-line)] transition-colors flex items-center gap-1 flex-shrink-0"
-                          title="Zomato Live Tracking"
+                          title="Track delivery"
                         >
                           <Truck className="w-3 h-3" />
                           <span>{isHi ? "ट्रैक" : "Track"}</span>
@@ -991,7 +990,7 @@ export const FoodPassportModal: React.FC<FoodPassportModalProps> = ({
                             </span>
 
                             <button
-                              onClick={() => setActiveTab("ZOMATO_TRACKER")}
+                              onClick={() => setActiveTab("LIVE_DELIVERY")}
                               className="px-2.5 py-1 ui-btn ui-btn-primary rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors"
                             >
                               <Truck className="w-3.5 h-3.5" />

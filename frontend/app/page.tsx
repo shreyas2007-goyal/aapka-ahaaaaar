@@ -388,7 +388,7 @@ export default function Home() {
                   {(language === "hi" ? TAB_TITLES_HI[currentTab] : TAB_TITLES[currentTab]) || t.tabOverview || (language === "hi" ? "परिचालन कमान" : "Operations Command")}
                 </h1>
                 <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#E3F7E8] text-[#15803D] border border-[#D5F2DC]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
                   {language === "hi" ? "ऑनलाइन" : "ONLINE"}
                 </span>
               </div>

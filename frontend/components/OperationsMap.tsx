@@ -93,6 +93,7 @@ export const OperationsMap: React.FC<OperationsMapProps> = ({
   const [mapData, setMapData] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedEntity, setSelectedEntity] = useState<MapEntity | null>(null);
+  const [mobileSheetExpanded, setMobileSheetExpanded] = useState(false);
 
   // Map layer filter toggles
   const [layers, setLayers] = useState<Record<string, boolean>>({
@@ -400,7 +401,7 @@ export const OperationsMap: React.FC<OperationsMapProps> = ({
         {mapData?.metrics && (
           <div className="hidden sm:flex items-center gap-4 text-[12px] font-semibold text-[var(--aa-ink)]">
             <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[var(--aa-pink)] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[var(--aa-pink)]" />
               <span>
                 {mapData.metrics.active_rescues}{" "}
                 <span className="text-[var(--text-muted)] font-normal">
@@ -483,7 +484,7 @@ export const OperationsMap: React.FC<OperationsMapProps> = ({
             </div>
 
             {/* Clean Legend for marker categories */}
-            <div className="absolute bottom-4 left-4 z-10 bg-[var(--aa-surface)]/95 backdrop-blur-sm border border-[var(--aa-border)] rounded-[10px] px-2.5 py-1.5 shadow-md flex items-center gap-3 text-[11px] text-[var(--aa-text-secondary)] font-medium">
+            <div className="absolute bottom-3 left-3 z-10 max-w-[calc(100%-64px)] bg-[var(--aa-surface)]/95 backdrop-blur-sm border border-[var(--aa-border)] rounded-[10px] px-2.5 py-1.5 shadow-md flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--aa-text-secondary)] font-medium">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#C92F63]" />
                 <span>{language === "hi" ? "पिकअप (दाता)" : "Pickup (Donor)"}</span>
@@ -793,6 +794,83 @@ export const OperationsMap: React.FC<OperationsMapProps> = ({
           )}
         </aside>
       </div>
+
+      {/* Mobile Bottom Detail Sheet (<1024px) when a map entity is selected */}
+      {selectedEntity ? (
+        <div
+          role="dialog"
+          aria-label={selectedEntity.name}
+          className={`lg:hidden fixed inset-x-0 bottom-[56px] z-30 bg-[var(--aa-surface)] border-t border-[var(--aa-line)] rounded-t-2xl shadow-2xl transition-all duration-180 pb-[env(safe-area-inset-bottom)] ${
+            mobileSheetExpanded ? "max-h-[60dvh]" : "max-h-[112px]"
+          } flex flex-col overflow-hidden`}
+        >
+          <div className="flex items-center justify-between gap-2 px-4 py-3 shrink-0 border-b border-[var(--aa-line)]/60">
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-medium text-[var(--aa-muted)] truncate">
+                {selectedEntity.type === "DONOR"
+                  ? language === "hi" ? "दाता (Donor)" : "Donor Venue"
+                  : selectedEntity.type === "VOLUNTEER"
+                  ? language === "hi" ? "कूरियर (Courier)" : "Active Courier"
+                  : language === "hi" ? "आश्रय (Shelter)" : "Receiving Shelter"}
+              </div>
+              <div className="text-[14px] font-bold text-[var(--aa-ink)] truncate">
+                {selectedEntity.name}
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setMobileSheetExpanded((v) => !v)}
+                aria-expanded={mobileSheetExpanded}
+                className="ui-btn ui-btn-secondary ui-btn-sm"
+              >
+                {mobileSheetExpanded ? (language === "hi" ? "कम करें" : "Collapse") : (language === "hi" ? "विवरण" : "Details")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedEntity(null);
+                  setMobileSheetExpanded(false);
+                }}
+                aria-label={language === "hi" ? "बंद करें" : "Close details"}
+                className="ui-btn ui-btn-ghost ui-btn-sm"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5 text-[13px]">
+            <p className="text-[var(--text-secondary)]">{selectedEntity.address}</p>
+            <p className="text-[var(--text-secondary)] bg-[var(--aa-panel)] p-2.5 rounded-lg">
+              {selectedEntity.detail}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {selectedEntity.batch_id && onSelectBatch && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn-primary ui-btn-sm flex-1"
+                  onClick={() => {
+                    onSelectBatch(selectedEntity.batch_id!);
+                    onNavigateTab?.("batches");
+                  }}
+                >
+                  View Batch {selectedEntity.batch_id}
+                </button>
+              )}
+              <a
+                href={`https://www.google.com/maps?q=${selectedEntity.lat},${selectedEntity.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ui-btn ui-btn-secondary ui-btn-sm flex items-center gap-1.5"
+              >
+                <span>Open in Maps</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

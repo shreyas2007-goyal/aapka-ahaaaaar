@@ -29,9 +29,11 @@ frontend/.env.*.local
 *.sqlite3
 supabase/.temp/
 
-# OS & Editor files
+# OS, archives & Editor files
 .DS_Store
 Thumbs.db
 *.log
+*.zip
+*.rar
 npm-debug.log*
 yarn-debug.log*

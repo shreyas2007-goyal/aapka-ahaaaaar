@@ -27,6 +27,7 @@ import {
   estimateVision
 } from "../lib/api";
 import { PageHeader } from "./ui";
+import { OperationProgress } from "./OperationProgress";
 
 interface ReportSurplusProps {
   onSurplusCreated: (batchId: string) => void;
@@ -522,6 +523,25 @@ export const ReportSurplus: React.FC<ReportSurplusProps> = ({
               </button>
             </div>
           </div>
+
+          {isExtracting || isAnalyzingImage || isSubmitting ? (
+            <div className="mt-4 rounded-xl border border-[var(--aa-line)] bg-[var(--aa-surface)] p-4">
+              <OperationProgress
+                label={
+                  isSubmitting
+                    ? hi ? "बैच नेटवर्क पर सहेजा जा रहा है" : "Submitting surplus batch"
+                    : isAnalyzingImage
+                    ? hi ? "फ़ोटो से भोजन मात्रा का विश्लेषण" : "Analyzing tray photo"
+                    : hi ? "एआई से भोजन विवरण निकाला जा रहा है" : "Extracting surplus details"
+                }
+                value={null}
+                state="pending"
+                detail={
+                  hi ? "सर्वर की पुष्टि की प्रतीक्षा है…" : "Waiting for server response…"
+                }
+              />
+            </div>
+          ) : null}
 
           {/* Example descriptions */}
           <section aria-label={hi ? "उदाहरण विवरण" : "Example descriptions"}>

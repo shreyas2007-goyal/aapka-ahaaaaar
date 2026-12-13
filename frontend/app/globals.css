@@ -14,26 +14,27 @@
   --font-heading: var(--font-manrope), "Manrope", sans-serif;
   --font-body: var(--font-ui), "Inter", sans-serif;
 
-  /* Light mode per design spec */
-  --aa-canvas: #EBEBEB;
-  --aa-workspace: #FFFFFF;
+  /* Light mode per IMPLEMENTATION_SPEC.md */
+  --aa-canvas: #EFECEB;
+  --aa-workspace: #FCFCFB;
   --aa-surface: #FFFFFF;
-  --aa-hover: #F2F2F2;
-  --aa-selected: #E5E5E5;
-  --aa-border: #D8D8D8;
-  --aa-line: #E2E2E2;
-  --aa-input-line: #999999;
-  --aa-text-primary: #1A1A1A;
-  --aa-ink: #111111;
-  --aa-text-secondary: #595959;
-  --aa-muted: #737373;
+  --aa-hover: #F2F1F0;
+  --aa-selected: #E5E4E2;
+  --aa-border: #E2DEDC;
+  --aa-line: #E2DEDC;
+  --aa-input-line: #8B8581;
+  --aa-text-primary: #191919;
+  --aa-ink: #191919;
+  --aa-text-secondary: #686361;
+  --aa-muted: #686361;
   --aa-accent: #C92F63;
   --aa-pink: #C92F63;
-  --aa-pink-soft: #FDE8EE;
-  --aa-btn-bg: #111111;
+  --aa-pink-soft: #F9E7EE;
+  --aa-btn-bg: #191919;
   --aa-btn-text: #FFFFFF;
-  --aa-action: #C92F63;
+  --aa-action: #191919;
   --aa-on-action: #FFFFFF;
+  --aa-chart: #6554D8;
   --aa-white: #FFFFFF;
   --aa-panel: #F8F8F8;
   --aa-offwhite: #F4F4F4;
@@ -100,6 +101,7 @@
   --aa-green: #7dd9ab;
   --aa-amber: #fbbf24;
   --aa-red: #ff9da6;
+  --aa-chart: #8B7CFF;
 
   --bg-primary: var(--aa-canvas);
   --bg-sidebar: var(--aa-canvas);
@@ -578,6 +580,27 @@ button, input, select, textarea {
 .audio-bar:nth-child(3) { animation-delay: 0.4s; }
 .audio-bar:nth-child(4) { animation-delay: 0.1s; }
 .audio-bar:nth-child(5) { animation-delay: 0.3s; }
+
+.ux-progress { display: grid; gap: 8px; }
+.ux-progress-label { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; }
+.ux-track { height: 6px; border-radius: 999px; background: var(--aa-hover); overflow: hidden; }
+.ux-fill {
+  display: block;
+  height: 100%;
+  background: var(--aa-accent);
+  transform-origin: left;
+  transition: transform 220ms var(--aa-ease);
+  border-radius: inherit;
+}
+.ux-progress[data-state="success"] .ux-fill { background: var(--aa-green); }
+.ux-progress[data-state="error"] .ux-fill { background: var(--aa-red); }
+.ux-progress[data-indeterminate="true"] .ux-fill {
+  width: 30%;
+  animation: ux-busy 1300ms ease-in-out infinite alternate;
+}
+@keyframes ux-busy { from { transform: translateX(0); } to { transform: translateX(233%); } }
+.ux-caption { font-size: 12px; line-height: 18px; }
+.ux-muted { color: var(--aa-muted); }
 
 @media (max-width: 767px) {
   .ui-btn, .ui-rail-btn, .ui-input, .ui-select, .ui-tab { min-height: 44px; }
