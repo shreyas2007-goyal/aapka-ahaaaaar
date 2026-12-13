@@ -1096,15 +1096,29 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     className="w-full bg-white dark:bg-[#1B1B1D] border border-[#E2DEDC] dark:border-[#303034] rounded-xl py-2 px-3.5 text-center tracking-widest text-base font-mono font-bold"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={handleVerifyPhoneOtp}
-                  disabled={isLoading}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[11px] bg-[#191919] text-white dark:bg-[#F2F2F3] dark:text-[#191919] text-xs font-semibold hover:opacity-90 transition-opacity"
-                >
-                  {isLoading ? "Verifying..." : "Verify & Sign in"}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleVerifyPhoneOtp}
+                    disabled={isLoading}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[11px] bg-[#191919] text-white dark:bg-[#F2F2F3] dark:text-[#191919] text-xs font-semibold hover:opacity-90 transition-opacity"
+                  >
+                    {isLoading ? "Verifying..." : "Verify & Sign in"}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOtpSent(false);
+                      setOtpCode("");
+                      setOtpSuccessMessage(null);
+                      setErrorMessage(null);
+                    }}
+                    className="px-3.5 py-2.5 rounded-[11px] border border-[#E2DEDC] dark:border-[#303034] text-xs font-medium text-[#78716C] dark:text-[#A1A1AA] hover:text-[#191919] dark:hover:text-white"
+                  >
+                    {isHi ? "नंबर बदलें" : "Change number"}
+                  </button>
+                </div>
               </div>
             )}
           </div>

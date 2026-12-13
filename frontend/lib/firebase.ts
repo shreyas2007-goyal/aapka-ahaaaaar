@@ -61,14 +61,16 @@ export async function signInWithGoogleAuth(): Promise<AuthUserProfile> {
   };
 }
 
-// Phone OTP SMS Gateway (Firebase Phone Authentication)
+// Phone OTP SMS Gateway (Live Twilio / Fast2SMS / MSG91 / Firebase / Trial OTP API)
 export async function sendPhoneOtp(phoneNumber: string): Promise<{
   verificationId: string;
   testOtp: string;
   message: string;
+  provider?: string;
+  deliveredSms?: boolean;
 }> {
   const cleanPhone = phoneNumber.trim().replace(/\s+/g, "");
-  if (!cleanPhone || cleanPhone.length < 10) {
+  if (!cleanPhone || cleanPhone.replace(/\D/g, "").length < 10) {
     throw new Error("Please enter a valid 10-digit mobile number");
   }
 
@@ -98,19 +100,30 @@ export async function sendPhoneOtp(phoneNumber: string): Promise<{
         verificationId: confirmationResult.verificationId || "firebase-vid",
         testOtp: "Check SMS",
         message: `OTP sent to ${formattedNumber} via Firebase SMS`,
+        provider: "FIREBASE_SMS",
+        deliveredSms: true,
       };
     } catch (e: any) {
-      console.warn("Live Firebase SMS fallback to evaluation OTP:", e.message);
+      console.warn("Live Firebase SMS fallback to backend OTP API:", e.message);
     }
   }
 
-  // Instant resilient SMS simulator (defaults to 123456 for effortless evaluation)
-  await new Promise((res) => setTimeout(res, 400));
-  const demoCode = "123456";
+  // Real backend stateless HMAC OTP API (dispatches live SMS if Twilio/Fast2SMS/MSG91 is configured, else returns trial OTP)
+  const res = await fetch("/api/auth/otp/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone: cleanPhone }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.detail || "Failed to send OTP");
+  }
   return {
-    verificationId: "vid-" + Math.floor(100000 + Math.random() * 900000),
-    testOtp: demoCode,
-    message: `Verification code dispatched to ${cleanPhone}. Test OTP is ${demoCode}`,
+    verificationId: data.verification_id,
+    testOtp: data.test_otp || "Check SMS",
+    message: data.message,
+    provider: data.provider,
+    deliveredSms: data.delivered_sms,
   };
 }
 
@@ -139,22 +152,31 @@ export async function verifyPhoneOtp(
         authProvider: "phone_otp",
       };
     } catch (e: any) {
-      console.warn("Firebase confirmation fallback to demo verification:", e.message);
+      console.warn("Firebase confirmation fallback to backend OTP verification:", e.message);
     }
   }
 
-  // Allow standard verification code
-  if (cleanCode === "123456" || cleanCode.length === 6) {
-    await new Promise((res) => setTimeout(res, 300));
-    return {
-      uid: "otp-usr-" + Math.floor(100000 + Math.random() * 900000),
-      name: `Donor Mobile (+91 ${phoneNumber.slice(-10)})`,
-      email: `donor.${phoneNumber.slice(-4)}@otp.aapkaaahar.in`,
-      phoneNumber: phoneNumber,
+  const res = await fetch("/api/auth/otp/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      verification_id: verificationId,
+      otp_code: cleanCode,
+      phone: phoneNumber,
       role: selectedRole,
-      authProvider: "phone_otp",
-    };
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.detail || "Invalid OTP code");
   }
 
-  throw new Error("Invalid OTP code. Please enter 123456 or request a new code.");
+  return {
+    uid: data.uid,
+    name: data.name,
+    email: data.email,
+    phoneNumber: data.phone_number,
+    role: data.role,
+    authProvider: "phone_otp",
+  };
 }

@@ -51,6 +51,7 @@ export const WhatsAppRescueBar: React.FC<WhatsAppRescueBarProps> = ({
       : "We have around 80 kg surplus cooked food, please arrange pickup immediately."
   );
   const [channelType, setChannelType] = useState<"VOICE_NOTE" | "TEXT" | "PHONE_CALL">("VOICE_NOTE");
+  const [senderPhone, setSenderPhone] = useState<string>("+91 98710 24000");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [rescueResult, setRescueResult] = useState<any | null>(null);
 
@@ -86,7 +87,7 @@ export const WhatsAppRescueBar: React.FC<WhatsAppRescueBarProps> = ({
       setIsSubmitting(true);
       const res = await quickRescueViaWhatsApp({
         message_text: voiceText,
-        sender_phone: "+91 98710 24000",
+        sender_phone: senderPhone || "+91 98710 24000",
         sender_name: "Live WhatsApp Donor",
         portion_grams: portionGrams,
         channel_type: channelType
@@ -287,6 +288,19 @@ export const WhatsAppRescueBar: React.FC<WhatsAppRescueBarProps> = ({
                 </div>
               </div>
 
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-[var(--aa-muted)] block">
+                  {language === "hi" ? "आपका फ़ोन / व्हाट्सएप नंबर" : "Your Phone / WhatsApp Number"}
+                </label>
+                <input
+                  type="tel"
+                  value={senderPhone}
+                  onChange={(e) => setSenderPhone(e.target.value)}
+                  placeholder="+91 98710 24000"
+                  className="w-full bg-[var(--aa-panel)] dark:bg-black border border-[var(--aa-line)] rounded-xl px-3 py-2 text-xs font-mono text-[var(--aa-ink)] focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
               <textarea
                 rows={2}
                 value={voiceText}
@@ -364,13 +378,24 @@ export const WhatsAppRescueBar: React.FC<WhatsAppRescueBarProps> = ({
             )}
 
             {/* Action Buttons */}
-            <div className="pt-3 border-t border-[var(--aa-line)] flex items-center justify-between gap-3">
-              <button
-                onClick={() => setIsOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--aa-ink)] dark:hover:text-neutral-100 transition-colors"
-              >
-                {language === "hi" ? "बंद करें" : "Close"}
-              </button>
+            <div className="pt-3 border-t border-[var(--aa-line)] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--aa-ink)] dark:hover:text-neutral-100 transition-colors"
+                >
+                  {language === "hi" ? "बंद करें" : "Close"}
+                </button>
+                <a
+                  href={`https://wa.me/919871024000?text=${encodeURIComponent(voiceText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 text-xs font-semibold rounded-xl border border-[var(--aa-line)] text-[var(--aa-ink)] hover:bg-[var(--aa-hover)] inline-flex items-center gap-1"
+                >
+                  <span>WhatsApp</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
 
               <button
                 onClick={handleSubmitWhatsAppRescue}

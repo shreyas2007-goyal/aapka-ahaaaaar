@@ -1,5 +1,6 @@
 import { nowUtc, plusMinutes, withTx } from "@/lib/server/db";
 import { jsonOk, tokenHex } from "@/lib/server/util";
+import { dispatchTwilioAlert, normalizeIndianPhone } from "@/lib/server/phone_gateway";
 
 export async function POST(req: Request) {
   let body: any = {};
@@ -9,7 +10,7 @@ export async function POST(req: Request) {
     body = {};
   }
 
-  const caller_phone = body.caller_phone ?? "+91 98765 43210";
+  const caller_phone = normalizeIndianPhone(String(body.caller_phone ?? "")) || (body.caller_phone ?? "+91 98765 43210");
   const location = body.location ?? "Grand Crystal Banquet, Haldwani";
   const food_description = body.food_description ?? "Veg Biryani and Dal Makhani";
   const estimated_meals = Number(body.estimated_meals ?? 60);
@@ -83,10 +84,16 @@ export async function POST(req: Request) {
     return { batch_id, call: callRes.rows[0] };
   });
 
+  const smsAlert = await dispatchTwilioAlert(
+    caller_phone,
+    `Apna Aahar IVR Rescue Logged: Batch ${result.batch_id} (${estimated_meals} meals) at ${location}. Couriers notified.`
+  );
+
   return jsonOk({
     success: true,
-    message: `IVR call simulated. Batch ${result.batch_id} created with ${estimated_meals} meals from ${location}.`,
+    message: `IVR call processed. Batch ${result.batch_id} created with ${estimated_meals} meals from ${location}.`,
     call: result.call,
     batch_id: result.batch_id,
+    sms_alert: smsAlert,
   });
 }

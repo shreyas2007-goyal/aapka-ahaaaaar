@@ -28,9 +28,17 @@ export const IntegrationsHub: React.FC = () => {
   const [statusData, setStatusData] = useState<any | null>(null);
 
   // WhatsApp simulation state
+  const [waPhone, setWaPhone] = useState("+91 98110 99887");
   const [waMessage, setWaMessage] = useState("लगभग 80 लोगों का शाकाहारी खाना (Veg Biryani & Dal) बचा है, pickup तुरंत हो सकता है");
   const [waLog, setWaLog] = useState<any | null>(null);
   const [isSendingWa, setIsSendingWa] = useState(false);
+
+  // Live Phone Number OTP Tester state
+  const [otpPhone, setOtpPhone] = useState("+91 98765 43210");
+  const [otpVid, setOtpVid] = useState<string | null>(null);
+  const [otpInput, setOtpInput] = useState("");
+  const [otpStatus, setOtpStatus] = useState<string | null>(null);
+  const [isTestingOtp, setIsTestingOtp] = useState(false);
 
   // Telegram simulation state
   const [isBroadcastingTg, setIsBroadcastingTg] = useState(false);
@@ -48,7 +56,7 @@ export const IntegrationsHub: React.FC = () => {
     try {
       setIsSendingWa(true);
       const res = await simulateWhatsAppInbound({
-        sender_phone: "+919811099887",
+        sender_phone: waPhone || "+919811099887",
         sender_name: "Grand Crystal Banquet Manager",
         message_text: waMessage,
       });
@@ -72,8 +80,116 @@ export const IntegrationsHub: React.FC = () => {
     }
   };
 
+  const handleTestSendOtp = async () => {
+    try {
+      setIsTestingOtp(true);
+      setOtpStatus(null);
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: otpPhone }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Failed to send OTP");
+      setOtpVid(data.verification_id);
+      if (data.test_otp) setOtpInput(data.test_otp);
+      setOtpStatus(data.message);
+    } catch (e: any) {
+      setOtpStatus(`Error: ${e.message}`);
+    } finally {
+      setIsTestingOtp(false);
+    }
+  };
+
+  const handleTestVerifyOtp = async () => {
+    try {
+      setIsTestingOtp(true);
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          verification_id: otpVid,
+          otp_code: otpInput,
+          phone: otpPhone,
+          role: "DONOR",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Verification failed");
+      setOtpStatus(`Verified ${data.phone_number} as ${data.role}`);
+    } catch (e: any) {
+      setOtpStatus(`Error: ${e.message}`);
+    } finally {
+      setIsTestingOtp(false);
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-5xl mx-auto p-4 sm:p-6 font-sans">
+      {/* Live Server API Readiness Strip */}
+      {statusData?.capabilities && (
+        <div className="bg-[var(--aa-white)] border border-[var(--aa-line)] rounded-2xl p-4 shadow-xs space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[var(--aa-ink)]">API & Phone Gateway Readiness</span>
+            <span className="text-[11px] text-[var(--aa-muted)]">All endpoints operational (trial fallbacks active when external keys are omitted)</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-[11px]">
+            {[
+              { label: "Database", val: statusData.capabilities.database },
+              { label: "SMS OTP API", val: statusData.capabilities.sms_otp_provider },
+              { label: "AI Engine", val: statusData.capabilities.ai_llm_provider },
+              { label: "WhatsApp Cloud", val: statusData.capabilities.whatsapp_cloud_live ? "LIVE" : "TRIAL_WEBHOOK" },
+              { label: "Telegram Bot", val: statusData.capabilities.telegram_live ? "LIVE" : "TRIAL_BOT" },
+            ].map((item) => (
+              <div key={item.label} className="px-2.5 py-2 rounded-xl border border-[var(--aa-line)] bg-[var(--aa-panel)]">
+                <div className="text-[var(--aa-muted)]">{item.label}</div>
+                <div className="font-mono font-semibold text-[var(--aa-ink)] truncate">{item.val}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Quick Phone Number OTP API Tester */}
+          <div className="pt-2 border-t border-[var(--aa-line)] flex flex-wrap items-center gap-2 text-xs">
+            <input
+              type="tel"
+              value={otpPhone}
+              onChange={(e) => setOtpPhone(e.target.value)}
+              placeholder="+91 98765 43210"
+              className="px-3 py-1.5 rounded-lg border border-[var(--aa-line)] bg-[var(--aa-panel)] font-mono text-[var(--aa-ink)] w-44"
+            />
+            <button
+              type="button"
+              onClick={handleTestSendOtp}
+              disabled={isTestingOtp}
+              className="ui-btn ui-btn-secondary ui-btn-sm"
+            >
+              Send Phone OTP
+            </button>
+            {otpVid && (
+              <>
+                <input
+                  type="text"
+                  maxLength={6}
+                  value={otpInput}
+                  onChange={(e) => setOtpInput(e.target.value)}
+                  placeholder="6-digit OTP"
+                  className="px-2.5 py-1.5 rounded-lg border border-[var(--aa-line)] bg-[var(--aa-panel)] font-mono text-[var(--aa-ink)] w-28 text-center"
+                />
+                <button
+                  type="button"
+                  onClick={handleTestVerifyOtp}
+                  disabled={isTestingOtp}
+                  className="ui-btn ui-btn-primary ui-btn-sm"
+                >
+                  Verify OTP
+                </button>
+              </>
+            )}
+            {otpStatus && <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">{otpStatus}</span>}
+          </div>
+        </div>
+      )}
+
       {/* Header Banner */}
       <div className="bg-[var(--aa-white)] border border-[var(--aa-line)] rounded-2xl p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -172,6 +288,16 @@ export const IntegrationsHub: React.FC = () => {
             </div>
 
             <div className="space-y-2 text-xs">
+              <label className="text-[var(--aa-muted)] block text-[12px]">
+                Sender Phone Number (Mobile / WhatsApp):
+              </label>
+              <input
+                type="tel"
+                value={waPhone}
+                onChange={(e) => setWaPhone(e.target.value)}
+                placeholder="+91 98110 99887"
+                className="w-full p-2 rounded-lg border border-[var(--aa-line)] bg-[var(--aa-panel)] font-mono text-[var(--aa-ink)] focus:outline-none focus:border-emerald-500"
+              />
               <label className="text-[var(--aa-muted)] block text-[12px]">
                 Incoming WhatsApp Chat Message (Hindi / English):
               </label>

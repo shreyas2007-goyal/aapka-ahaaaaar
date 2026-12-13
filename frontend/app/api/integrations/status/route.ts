@@ -1,9 +1,12 @@
 export const dynamic = "force-dynamic";
 
 import { jsonOk } from "@/lib/server/util";
+import { getApiCapabilities } from "@/lib/server/phone_gateway";
 
 export async function GET() {
+  const capabilities = getApiCapabilities();
   return jsonOk({
+    capabilities,
     whatsapp: {
       name: "WhatsApp Business Cloud API",
       bot_number: "+91 98710 24000",
